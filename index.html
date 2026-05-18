@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Animal Husbandry: Broiler Growth Rates</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS for clean, modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- Header Banner -->
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white">
+            <p class="text-xs font-semibold tracking-wider uppercase opacity-75">Bioscience & Data Analytics Application</p>
+            <h1 class="text-2xl md:text-3xl font-bold mt-1">Applying Derivatives $f'(x)$ to Malaysian Animal Husbandry</h1>
+            <p class="text-sm mt-2 opacity-90">Designed for SFH: Animal Husbandry Technology Students</p>
+        </div>
+
+        <div class="p-6 space-y-8">
+            
+            <!-- Bioscience Scenario Explanation -->
+            <section class="bg-emerald-50/50 border-l-4 border-emerald-500 p-4 rounded-r-lg">
+                <h2 class="text-lg font-bold text-emerald-900 mb-2">The Bioscience Problem: Optimizing Broiler Harvest Timelines</h2>
+                <p class="text-sm leading-relaxed text-slate-700">
+                    In Malaysian poultry production, tracking corporate breed performance (e.g., Aviagen Ross 308) is vital for feed conversion efficiency. While the total weight curve $f(x)$ shows how heavy a chicken is, livestock managers rely on the <strong>derivative $f'(x)$ (marginal weight gain)</strong> to identify exactly when growth acceleration peaks and when it begins to plateau. Harvesting flocks right as growth velocity drops prevents wasted feed costs (FCR penalty).
+                </p>
+                <p class="text-xs mt-2 text-slate-500 italic">
+                    Data baseline adapted from: <strong>Aviagen Ross 308 Broiler Performance Objectives (Asiatic/Subtropical Growth Matrix)</strong>.
+                </p>
+            </section>
+
+            <!-- Mathematical Modeling Section -->
+            <section class="grid md:grid-cols-2 gap-6 bg-slate-100 p-4 rounded-xl">
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Growth Function (Gompertz-Sigmoid Model)</h3>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 mt-2 font-mono text-xs overflow-x-auto">
+                        $$f(x) = 2800 \cdot e^{-e^{-0.09 \cdot (x - 22)}}$$
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Where $x$ is the flock age (Days 0 to 42), and $f(x)$ is the cumulative bird weight in grams (g). Target market size in Malaysia is approx. 2.4kg to 2.8kg.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider">The First Derivative (Rate of Weight Gain)</h3>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 mt-2 font-mono text-xs overflow-x-auto">
+                        $$f'(x) = 252 \cdot e^{-0.09 \cdot (x - 22) - e^{-0.09 \cdot (x - 22)}}$$
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Calculated via the Chain Rule. $f'(x)$ outputs the instantaneous growth velocity in <strong>grams per day (g/day)</strong>.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Chart Display -->
+            <section class="relative bg-white p-2 md:p-4 border border-slate-200 rounded-xl shadow-sm">
+                <div class="text-center mb-2">
+                    <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                        Interactive Chart: Click any point on the lines below!
+                    </span>
+                </div>
+                <div class="h-80 md:h-96">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Interactive Output Widget -->
+            <section id="analysisPanel" class="bg-slate-900 text-slate-100 p-5 rounded-xl border-t-4 border-amber-500 dynamic-hidden transition-all duration-300">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-amber-400 font-bold text-lg flex items-center gap-2">
+                            <span>📊</span> Calculus Field Analysis: Day <span id="outDay">22</span>
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4 mt-3">
+                            <div>
+                                <span class="block text-xs text-slate-400 uppercase">Cumulative Weight $f(x)$</span>
+                                <span class="text-xl font-bold text-white"><span id="outWeight">1030</span> g</span>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-slate-400 uppercase">Growth Velocity $f'(x)$</span>
+                                <span class="text-xl font-bold text-emerald-400"><span id="outRate">92.7</span> g/day</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-lg md:max-w-md border border-slate-700">
+                        <span class="block text-xs text-amber-400 font-semibold tracking-wide uppercase mb-1">👨‍🌾 Farm Manager's Insight</span>
+                        <p id="outInsight" class="text-xs leading-relaxed text-slate-300">
+                            Click on the chart to run an instantaneous calculus calculation for that production day.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+        
+        <!-- Footer -->
+        <div class="bg-slate-100 px-6 py-4 text-center text-xs text-slate-500 border-t border-slate-200">
+            SFH Animal Husbandry Tech • Built with Chart.js & LaTeX Math Injection
+        </div>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script>
+        // Mathematical Functions matching the LaTeX specifications
+        function getWeight(day) {
+            return 2800 * Math.exp(-Math.exp(-0.09 * (day - 22)));
+        }
+
+        function getGrowthRate(day) {
+            const expTerm = -0.09 * (day - 22);
+            return 252 * Math.exp(expTerm - Math.exp(expTerm));
+        }
+
+        // Generate datasets for Days 0 through 42
+        const labels = [];
+        const weightData = [];
+        const rateData = [];
+
+        for (let day = 0; day <= 42; day++) {
+            labels.push(day);
+            weightData.push(parseFloat(getWeight(day).toFixed(1)));
+            rateData.push(parseFloat(getGrowthRate(day).toFixed(1)));
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Cumulative Bird Weight (g) [f(x)]',
+                        data: weightData,
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                        yAxisID: 'yWeight',
+                        borderWidth: 3,
+                        pointRadius: 2,
+                        pointHoverRadius: 7,
+                        tension: 0.2,
+                        fill: true
+                    },
+                    {
+                        label: 'Growth Velocity (g/day) [f\'(x)]',
+                        data: rateData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'transparent',
+                        yAxisID: 'yRate',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        pointRadius: 2,
+                        pointHoverRadius: 7,
+                        tension: 0.2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { boxWidth: 15, font: { size: 11 } }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Flock Age (Days Old)', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    yWeight: {
+                        type: 'linear',
+                        position: 'left',
+                        title: { display: true, text: 'Total Weight (grams)', font: { weight: 'bold' } },
+                        min: 0,
+                        max: 3000
+                    },
+                    yRate: {
+                        type: 'linear',
+                        position: 'right',
+                        title: { display: true, text: 'Weight Gain Rate (g/day)', font: { weight: 'bold' } },
+                        min: 0,
+                        max: 120,
+                        grid: { drawOnChartArea: false }
+                    }
+                },
+                // Trigger dynamic calculus readout when user clicks the chart elements
+                onClick: (e, elements) => {
+                    if (elements && elements.length > 0) {
+                        const index = elements[0].index;
+                        const selectedDay = labels[index];
+                        updateCalculusDisplay(selectedDay);
+                    }
+                }
+            }
+        });
+
+        // Dynamic Text generation engine based on the calculated derivative
+        function updateCalculusDisplay(day) {
+            const weight = getWeight(day);
+            const rate = getGrowthRate(day);
+            
+            document.getElementById('outDay').innerText = day;
+            document.getElementById('outWeight').innerText = Math.round(weight).toLocaleString();
+            document.getElementById('outRate').innerText = rate.toFixed(1);
+
+            let insightText = "";
+
+            if (day <= 10) {
+                insightText = `Early brooding phase. The derivative is low (${rate.toFixed(1)} g/day) because the chick's metabolic framework is establishing. Focus on maintaining room heating.`;
+            } else if (day > 10 && day < 22) {
+                insightText = `Growth Acceleration Phase. The derivative is rising daily. The birds are transforming feed into structural tissue rapidly. Feed efficiency is premium right now.`;
+            } else if (day === 22) {
+                insightText = `Inflection Point! The derivative reaches its absolute maximum (~92.7 g/day). Today, your flock has hit peak muscle-building speed. From tomorrow, efficiency will begin to drop.`;
+            } else if (day > 22 && day <= 35) {
+                insightText = `Deceleration Phase. The birds are still getting heavier, but the *rate* of gain is decreasing ($f'(x)$ is dropping). They require significantly more feed just to maintain metabolic mass.`;
+            } else {
+                insightText = `Plateau Alert. The derivative has dropped sharply to ${rate.toFixed(1)} g/day. Keeping the birds past this point risks serious Feed Conversion Ratio (FCR) financial losses in Malaysia's current market. Time to harvest!`;
+            }
+
+            document.getElementById('outInsight').innerText = insightText;
+            
+            // Visual pulse effect to draw eye to calculation update
+            const panel = document.getElementById('analysisPanel');
+            panel.classList.remove('border-amber-500');
+            panel.classList.add('border-cyan-400');
+            setTimeout(() => {
+                panel.classList.remove('border-cyan-400');
+                panel.classList.add('border-amber-500');
+            }, 300);
+        }
+
+        // Initialize with default state at Inflection Point (Day 22)
+        window.onload = () => {
+            updateCalculusDisplay(22);
+        };
+    </script>
+
+    <!-- Script to render LaTeX equations cleanly inside UI text -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+</body>
+</html>
